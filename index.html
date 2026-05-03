@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>PHANTOM M1</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f0f0f"/>
+  <link rel="manifest" href="manifest.json">
+  <style>
+    body { margin:0; background:#0f0f0f; overflow:hidden; }
+    #chart { width:100vw; height:100vh; }
+  </style>
+</head>
+<body>
+  <div id="chart"></div>
+  <script src="https://unpkg.com/lightweight-charts/dist/lightweight-charts.standalone.production.js"></script>
+  <script>
+    const chart = LightweightCharts.createChart(document.getElementById('chart'), {
+      layout: { background: { color:'#0f0f0f' }, textColor:'#DDD' },
+      grid: { vertLines: { color:'#222' }, horzLines: { color:'#222' } }
+    });
+    const candleSeries = chart.addCandlestickSeries();
+    fetch('https://api.binance.com/api/v3/klines?symbol=BTCUSDT&interval=1m&limit=100')
+     .then(r => r.json())
+     .then(data => {
+        const candles = data.map(d => ({
+          time: d[0]/1000, open: +d[1], high: +d[2], low: +d[3], close: +d[4]
+        }));
+        candleSeries.setData(candles);
+      });
+  </script>
+</body>
+</html>
